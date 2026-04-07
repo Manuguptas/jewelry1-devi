@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aurum — Fine Jewelry</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="#shop" class="nav-logo">✦ Devi <span>Enterprise.COM</span></a>
+  <div class="nav-links">
+    <a href="#shop"           class="nav-link always">Shop</a>
+    <a href="#shop/rings"     class="nav-link">Rings</a>
+    <a href="#shop/necklaces" class="nav-link">Necklaces</a>
+    <a href="#shop/earrings"  class="nav-link">Earrings</a>
+    <a href="#shop/sets"      class="nav-link">Sets</a>
+    <a href="#admin/dashboard" class="nav-link" id="navAdmin" style="display:none">Admin</a>
+  </div>
+  <div class="nav-right">
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle Light/Dark">🌙</button>
+    <!-- Cart -->
+    <button class="cart-nav-btn" onclick="App.navigate('#cart')">
+      🛒 Cart <span class="cart-badge" style="display:none">0</span>
+    </button>
+    <!-- Guest -->
+    <a href="#login" id="navLogin" class="btn-gold" style="padding:0.45rem 1.1rem;font-size:0.72rem;">Sign In</a>
+    <!-- Logged in -->
+    <div id="navUserMenu" style="display:none;align-items:center;gap:0.6rem;">
+      <div class="user-avatar" id="navAvatarIcon">U</div>
+      <span style="font-size:0.8rem;color:var(--text2)" id="navUserName"></span>
+      <a href="#profile" class="btn-sm">Profile</a>
+      <a href="#orders"  class="btn-sm">Orders</a>
+      <button class="btn-sm danger" onclick="App.logout()">Sign Out</button>
+    </div>
+  </div>
+</nav>
+
+<!-- SHOP -->
+<section id="section-shop" class="page-section">
+  <div class="shop-hero">
+    <h1>Fine Jewelry</h1>
+    <p>Handcrafted with excellence · BIS Hallmarked · Free shipping above ₹10,000</p>
+  </div>
+  <div class="category-filters" id="categoryFilters"></div>
+  <div class="shop-grid-wrapper">
+    <div class="product-grid" id="shopProductGrid"></div>
+  </div>
+</section>
+
+<!-- PRODUCT DETAIL -->
+<section id="section-product" class="page-section">
+  <div id="productDetailContainer" style="padding:2rem;max-width:1100px;margin:0 auto;"></div>
+</section>
+
+<!-- CART -->
+<section id="section-cart" class="page-section">
+  <div style="padding:2rem 2rem 1rem;max-width:1100px;margin:0 auto;">
+    <h2 style="font-family:'Playfair Display',serif;color:var(--text);margin-bottom:1.5rem;">Shopping Cart</h2>
+  </div>
+  <div id="cartContainer" style="padding:0 2rem 2rem;max-width:1100px;margin:0 auto;"></div>
+</section>
+
+<!-- CHECKOUT -->
+<section id="section-checkout" class="page-section">
+  <div style="padding:2rem 2rem 1rem;max-width:1100px;margin:0 auto;">
+    <h2 style="font-family:'Playfair Display',serif;color:var(--text);margin-bottom:0.3rem;">Checkout</h2>
+    <p style="color:var(--text3);font-size:0.82rem;letter-spacing:0.05em;">Complete your purchase securely</p>
+  </div>
+  <div id="checkoutContainer" style="padding:1rem 2rem 3rem;max-width:1100px;margin:0 auto;"></div>
+</section>
+
+<!-- ORDERS -->
+<section id="section-orders" class="page-section">
+  <div id="ordersContainer" style="padding:2rem;max-width:900px;margin:0 auto;"></div>
+</section>
+
+<!-- PROFILE -->
+<section id="section-profile" class="page-section">
+  <div style="padding:2rem 2rem 1rem;max-width:900px;margin:0 auto;">
+    <h2 style="font-family:'Playfair Display',serif;color:var(--text);margin-bottom:1.5rem;">My Profile</h2>
+  </div>
+  <div id="profileContainer" style="padding:0 2rem 3rem;max-width:900px;margin:0 auto;"></div>
+</section>
+
+<!-- AUTH -->
+<section id="section-auth" class="page-section">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <h1>✦ Devi</h1>
+      <p>Enterprise.COM & Precious Metals</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-tab="login"    onclick="Pages.auth('login')">Sign In</button>
+      <button class="auth-tab"        data-tab="register" onclick="Pages.auth('register')">Register</button>
+    </div>
+    <div id="form-login" class="auth-form-pane active">
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="loginEmail" placeholder="admin@aurum.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPass" placeholder="••••••••" required>
+        </div>
+        <button type="submit" id="loginBtn" class="btn-gold" style="width:100%;">Sign In</button>
+      </form>
+      <div class="auth-demo">
+        Admin: <code><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="97f6f3fafef9d7f6e2e5e2fab9f4f8fa">[email&#160;protected]</a></code> / <code>admin123</code><br>
+        User: &nbsp;<code><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="2c595f495e6c4d595e5941024f4341">[email&#160;protected]</a></code> / <code>admin123</code>
+      </div>
+    </div>
+    <div id="form-register" class="auth-form-pane">
+      <form onsubmit="handleRegister(event)">
+        <div class="form-row2">
+          <div class="form-group"><label>First Name</label><input type="text" id="regFirst" placeholder="Priya" required></div>
+          <div class="form-group"><label>Last Name</label><input type="text" id="regLast" placeholder="Sharma"></div>
+        </div>
+        <div class="form-group"><label>Email Address</label><input type="email" id="regEmail" placeholder="priya@email.com" required></div>
+        <div class="form-group"><label>Phone</label><input type="tel" id="regPhone" placeholder="+91 98765 43210"></div>
+        <div class="form-group"><label>Password</label><input type="password" id="regPass" placeholder="Min. 6 characters" required></div>
+        <button type="submit" id="registerBtn" class="btn-gold" style="width:100%;">Create Account</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ADMIN PANEL -->
+<section id="section-admin" class="page-section">
+  <div class="admin-sidebar">
+    <h3>Management</h3>
+    <button class="admin-tab active" data-tab="dashboard" onclick="Pages.admin('dashboard')">📊 Dashboard</button>
+    <button class="admin-tab"        data-tab="products"  onclick="Pages.admin('products')">💍 Products</button>
+    <button class="admin-tab"        data-tab="orders"    onclick="Pages.admin('orders')">📦 Orders</button>
+    <button class="admin-tab"        data-tab="users"     onclick="Pages.admin('users')">👥 Customers</button>
+    <button class="admin-tab"        data-tab="payments"  onclick="Pages.admin('payments')">💳 Payments</button>
+    <h3 style="margin-top:1rem;">Store</h3>
+    <button class="admin-tab" onclick="App.navigate('#shop')">🛍️ Go to Shop</button>
+  </div>
+  <div class="admin-content">
+    <div id="apane-dashboard" class="admin-pane active"></div>
+    <div id="apane-products"  class="admin-pane"></div>
+    <div id="apane-orders"    class="admin-pane"></div>
+    <div id="apane-users"     class="admin-pane"></div>
+    <div id="apane-payments"  class="admin-pane"></div>
+  </div>
+</section>
+
+<!-- PRODUCT MODAL (Admin) -->
+<div class="modal-overlay" id="productModalOverlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="productModalTitle">Add Product</h3>
+      <button class="modal-close" onclick="document.getElementById('productModalOverlay').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="prodModalId">
+      <div id="productModalForm"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="document.getElementById('productModalOverlay').classList.remove('open')">Cancel</button>
+      <button class="btn-gold" id="saveProductBtn" onclick="AdminActions.saveProduct()">Save Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOMER DETAIL MODAL -->
+<div class="modal-overlay" id="customerModalOverlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="customerModalTitle">Customer Details</h3>
+      <button class="modal-close" onclick="document.getElementById('customerModalOverlay').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body" id="customerModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="document.getElementById('customerModalOverlay').classList.remove('open')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- TESTIMONIALS SECTION -->
+<section id="section-testimonials" class="testimonials-section">
+  <div class="testimonials-inner">
+    <div class="section-label">What Our Customers Say</div>
+    <h2 class="testimonials-heading">Loved by Thousands Across India</h2>
+    <div class="testimonials-grid">
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"The craftsmanship is absolutely breathtaking. My Kundan necklace set arrived beautifully packed and exceeded every expectation. The BIS hallmark gave me complete peace of mind."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">P</div>
+          <div>
+            <div class="testimonial-name">Priya Sharma</div>
+            <div class="testimonial-meta">Mumbai · Verified Buyer</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card featured-testimonial">
+        <div class="testimonial-quote-mark">"</div>
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"I purchased a diamond ring for my wife's anniversary. The quality is outstanding — identical to the showroom experience. Devi Enterprise delivered in 3 days. Will absolutely shop again."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">R</div>
+          <div>
+            <div class="testimonial-name">Rajesh Agarwal</div>
+            <div class="testimonial-meta">Kolkata · Verified Buyer</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"Ordered gold earrings for my daughter's wedding. The team helped me choose the perfect design. Fast delivery, gorgeous packaging. This is now my go-to jewelry store."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">S</div>
+          <div>
+            <div class="testimonial-name">Sunita Devi</div>
+            <div class="testimonial-meta">Delhi · Verified Buyer</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"The return process was seamless and the customer support team was incredibly helpful. Rare to find such after-sales service. Genuinely a premium experience end-to-end."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">A</div>
+          <div>
+            <div class="testimonial-name">Anjali Mehta</div>
+            <div class="testimonial-meta">Bangalore · Verified Buyer</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonials-stats">
+      <div class="t-stat"><span class="t-stat-num">12,000+</span><span class="t-stat-label">Happy Customers</span></div>
+      <div class="t-stat-divider"></div>
+      <div class="t-stat"><span class="t-stat-num">4.9★</span><span class="t-stat-label">Average Rating</span></div>
+      <div class="t-stat-divider"></div>
+      <div class="t-stat"><span class="t-stat-num">100%</span><span class="t-stat-label">BIS Hallmarked</span></div>
+      <div class="t-stat-divider"></div>
+      <div class="t-stat"><span class="t-stat-num">₹0</span><span class="t-stat-label">Hidden Charges</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- POLICY PAGES SECTION (shown via hash routing) -->
+<section id="section-policy" class="page-section">
+  <div class="policy-container">
+    <div class="policy-sidebar">
+      <h4>Policies</h4>
+      <button class="policy-nav-btn active" onclick="showPolicy('shipping')">🚚 Shipping Policy</button>
+      <button class="policy-nav-btn" onclick="showPolicy('privacy')">🔒 Privacy Policy</button>
+      <button class="policy-nav-btn" onclick="showPolicy('return')">↩️ Return Policy</button>
+      <button class="policy-nav-btn" onclick="showPolicy('terms')">📋 Terms of Use</button>
+      <button class="policy-nav-btn" onclick="showPolicy('disclaimer')">⚠️ Disclaimer</button>
+      <hr style="border-color:var(--border);margin:1rem 0;">
+      <button class="policy-nav-btn" onclick="showPolicy('contact')">📞 Contact Us</button>
+      <button class="policy-nav-btn" onclick="showPolicy('loyalty')">🏅 Loyalty Programme</button>
+      <button class="policy-nav-btn" onclick="showPolicy('payment')">💳 Payment Options</button>
+    </div>
+    <div class="policy-content" id="policyContent">
+      <!-- Content injected by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ENHANCED FOOTER -->
+<footer class="site-footer">
+  <!-- Top band -->
+  <div class="footer-trust-band">
+    <div class="trust-item">🏅 BIS Hallmarked</div>
+    <div class="trust-divider"></div>
+    <div class="trust-item">🔒 100% Secure Payments</div>
+    <div class="trust-divider"></div>
+    <div class="trust-item">🚚 Free Shipping above ₹10,000</div>
+    <div class="trust-divider"></div>
+    <div class="trust-item">↩️ Easy 7-Day Returns</div>
+    <div class="trust-divider"></div>
+    <div class="trust-item">💎 100% Genuine Jewelry</div>
+  </div>
+
+  <!-- Main footer grid -->
+  <div class="footer-main">
+    <!-- Brand column -->
+    <div class="footer-col footer-brand-col">
+      <div class="footer-logo">✦ Devi <span>Enterprise.COM</span></div>
+      <p class="footer-tagline">Fine jewelry crafted with excellence. BIS Hallmarked gold & precious stones, delivered to your door.</p>
+      <div class="footer-contact-list">
+        <div class="footer-contact-item">
+          <span class="fc-icon">📍</span>
+          <div>
+            <strong>Sealdah Showroom</strong><br>
+            New Building, Near Platform No. 14,<br>Eastern Railway, Kolkata – 700014
+          </div>
+        </div>
+        <div class="footer-contact-item">
+          <span class="fc-icon">📍</span>
+          <div>
+            <strong>Rashbehari Showroom</strong><br>
+            138, Rashbehari Avenue, 5th Floor,<br>Kolkata – 700029
+          </div>
+        </div>
+        <div class="footer-contact-item">
+          <span class="fc-icon">✉️</span>
+          <a href="mailto:sales@shriharionline.com">sales@shriharionline.com</a>
+        </div>
+        <div class="footer-contact-item">
+          <span class="fc-icon">📞</span>
+          <div>
+            <a href="tel:9007408408">9007408408</a><br>
+            <span style="font-size:0.75rem;color:var(--text3)">Wholesale: 8335038386</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-social">
+        <a href="#" class="social-btn" title="Facebook" aria-label="Facebook">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+        </a>
+        <a href="#" class="social-btn" title="Instagram" aria-label="Instagram">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        </a>
+        <a href="#" class="social-btn" title="YouTube" aria-label="YouTube">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="#0d0b08"/></svg>
+        </a>
+        <a href="#" class="social-btn" title="Pinterest" aria-label="Pinterest">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.24 2.65 7.86 6.39 9.29-.09-.78-.17-1.98.04-2.83.18-.77 1.22-5.17 1.22-5.17s-.31-.62-.31-1.55c0-1.45.84-2.54 1.89-2.54.89 0 1.32.67 1.32 1.47 0 .9-.57 2.24-.87 3.48-.25 1.04.52 1.88 1.54 1.88 1.85 0 3.27-1.95 3.27-4.76 0-2.49-1.79-4.23-4.34-4.23-2.96 0-4.69 2.22-4.69 4.51 0 .89.34 1.85.77 2.37.08.1.09.19.07.29-.08.32-.25 1.04-.28 1.18-.04.19-.15.23-.34.14-1.25-.58-2.03-2.42-2.03-3.89 0-3.15 2.29-6.05 6.61-6.05 3.47 0 6.16 2.47 6.16 5.78 0 3.45-2.17 6.22-5.19 6.22-1.01 0-1.97-.53-2.3-1.15l-.62 2.33c-.23.87-.84 1.96-1.25 2.62.94.29 1.94.45 2.97.45 5.52 0 10-4.48 10-10S17.52 2 12 2z"/></svg>
+        </a>
+        <a href="#" class="social-btn" title="LinkedIn" aria-label="LinkedIn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Showrooms column -->
+    <div class="footer-col">
+      <h4 class="footer-col-title">Our Showrooms</h4>
+      <ul class="footer-links">
+        <li><a href="#shop">Visit Sealdah Store</a></li>
+        <li><a href="#shop">Visit Rashbehari Store</a></li>
+        <li><a href="#" onclick="showPolicy('contact');App.navigate('#policy')">Store Timings</a></li>
+        <li><a href="#" onclick="App.navigate('#policy');showPolicy('contact')">Get Directions</a></li>
+        <li><a href="#">B2B Retailers Network</a></li>
+        <li><a href="#">Wholesale Enquiry</a></li>
+      </ul>
+      <h4 class="footer-col-title" style="margin-top:1.5rem;">Collections</h4>
+      <ul class="footer-links">
+        <li><a href="#shop/rings">Gold Rings</a></li>
+        <li><a href="#shop/necklaces">Necklaces & Sets</a></li>
+        <li><a href="#shop/earrings">Earrings</a></li>
+        <li><a href="#shop/sets">Bridal Sets</a></li>
+      </ul>
+    </div>
+
+    <!-- Policies column -->
+    <div class="footer-col">
+      <h4 class="footer-col-title">Policies</h4>
+      <ul class="footer-links">
+        <li><a href="#policy" onclick="showPolicy('shipping')">Shipping Policy</a></li>
+        <li><a href="#policy" onclick="showPolicy('privacy')">Privacy Policy</a></li>
+        <li><a href="#policy" onclick="showPolicy('return')">Return & Refund Policy</a></li>
+        <li><a href="#policy" onclick="showPolicy('terms')">Terms of Use</a></li>
+        <li><a href="#policy" onclick="showPolicy('disclaimer')">Disclaimer</a></li>
+      </ul>
+      <h4 class="footer-col-title" style="margin-top:1.5rem;">News & Media</h4>
+      <ul class="footer-links">
+        <li><a href="#">Blog & Stories</a></li>
+        <li><a href="#">Media Gallery</a></li>
+        <li><a href="#">Press Coverage</a></li>
+        <li><a href="#">New Arrivals</a></li>
+      </ul>
+    </div>
+
+    <!-- Support column -->
+    <div class="footer-col">
+      <h4 class="footer-col-title">Support Center</h4>
+      <ul class="footer-links">
+        <li><a href="#policy" onclick="showPolicy('loyalty')">Shreehari Loyalty Programme</a></li>
+        <li><a href="#policy" onclick="showPolicy('payment')">Payment Options</a></li>
+        <li><a href="#policy" onclick="showPolicy('terms')">Terms of Use</a></li>
+        <li><a href="#policy" onclick="showPolicy('disclaimer')">Disclaimer</a></li>
+        <li><a href="#policy" onclick="showPolicy('contact')">Contact Us</a></li>
+        <li><a href="#">Career Opportunities</a></li>
+      </ul>
+      <div class="footer-newsletter">
+        <h4 class="footer-col-title" style="margin-top:1.5rem;">Stay Updated</h4>
+        <p style="font-size:0.78rem;color:var(--text3);margin-bottom:0.8rem;">Get new arrivals & exclusive offers in your inbox.</p>
+        <div class="newsletter-row">
+          <input type="email" placeholder="your@email.com" class="newsletter-input">
+          <button class="btn-gold newsletter-btn" onclick="handleNewsletterSignup(this)">Subscribe</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- About band -->
+  <div class="footer-about-band">
+    <div class="footer-about-inner">
+      <div class="footer-about-text">
+        <strong>About Devi Enterprise.COM</strong> — Devi Enterprise is a renowned gold-plated jewelry manufacturer and leading distributor. Discover the latest in jewelry at our all-new jewelry mall, conveniently located at Sealdah Station near Platform 14 and Rashbehari Avenue opposite Deshapriya Park, Kolkata. Find our exquisite collections at nearby retail shops across India.
+      </div>
+      <a href="#policy" onclick="showPolicy('contact')" class="btn-outline" style="white-space:nowrap;font-size:0.72rem;">Read More →</a>
+    </div>
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="footer-bottom">
+    <p>© 2026 Devi Enterprise.COM. All rights reserved.</p>
+    <div class="footer-bottom-links">
+      <a href="#policy" onclick="showPolicy('privacy')">Privacy</a>
+      <a href="#policy" onclick="showPolicy('terms')">Terms</a>
+      <a href="#policy" onclick="showPolicy('return')">Returns</a>
+    </div>
+    <p>Developed by <a href="https://saamparktechnologyresearch.in/" target="_blank" rel="noopener">Saampark Technology & Research</a></p>
+  </div>
+</footer>
+
+<div id="toastContainer"></div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script>
+  // ─── Theme Toggle ──────────────────────────────
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    const newTheme = isDark ? 'light' : 'dark';
+    html.setAttribute('data-theme', newTheme);
+    localStorage.setItem('aurum_theme', newTheme);
+    document.getElementById('themeToggle').textContent = newTheme === 'dark' ? '🌙' : '☀️';
+  }
+
+  // Restore theme on load
+  (function() {
+    const saved = localStorage.getItem('aurum_theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', saved);
+    const btn = document.getElementById('themeToggle');
+    if (btn) btn.textContent = saved === 'dark' ? '🌙' : '☀️';
+  })();
+
+  // ─── Policy Pages ──────────────────────────────
+  const POLICIES = {
+    shipping: { title: 'Shipping Policy', body: `<h2>Shipping Policy</h2><p class="policy-update">Last updated: January 2026</p><h3>Delivery Timelines</h3><p>We dispatch all confirmed orders within <strong>1–2 business days</strong>. Standard delivery across India takes <strong>3–7 business days</strong>. Metro cities typically receive orders within 3–4 days.</p><h3>Free Shipping</h3><p>Enjoy <strong>free standard shipping on all orders above ₹10,000</strong>. For orders below this threshold, a flat shipping charge of ₹149 applies.</p><h3>Express Delivery</h3><p>Express shipping (1–2 business days) is available for select pin codes at ₹299. Shown at checkout if available.</p><h3>Tracking Your Order</h3><p>Once dispatched, you will receive an SMS and email with your tracking number. Track from your <a href="#orders">Orders</a> page.</p><h3>Packaging</h3><p>All jewelry is packed in tamper-proof packaging with certificate of authenticity and BIS hallmark documentation. Gift wrapping available at ₹99.</p><h3>International Shipping</h3><p>We currently ship within India only. International orders will be supported soon.</p><div class="policy-note">For shipping queries: <a href="mailto:sales@shriharionline.com">sales@shriharionline.com</a> or <a href="tel:9007408408">9007408408</a>.</div>` },
+    privacy: { title: 'Privacy Policy', body: `<h2>Privacy Policy</h2><p class="policy-update">Last updated: January 2026</p><p>Devi Enterprise.COM is committed to protecting your personal information and your right to privacy.</p><h3>Information We Collect</h3><p>We collect your name, email, phone number, shipping address, and payment information. We also collect usage data (pages visited, device type).</p><h3>How We Use Your Information</h3><p>Your data is used to process orders, send confirmations, respond to queries, personalise your experience, and send promotional communications (only if opted in).</p><h3>Data Sharing</h3><p>We do <strong>not</strong> sell your personal data. We share data only with trusted partners (Razorpay, logistics) under strict confidentiality agreements.</p><h3>Data Security</h3><p>We use industry-standard SSL encryption. Payment info is processed securely via Razorpay and never stored on our servers.</p><h3>Cookies</h3><p>We use cookies to keep you logged in and remember your cart. You may disable cookies in browser settings.</p><h3>Your Rights</h3><p>Request access, correction, or deletion of your data at <a href="mailto:sales@shriharionline.com">sales@shriharionline.com</a>.</p>` },
+    return: { title: 'Return & Refund Policy', body: `<h2>Return &amp; Refund Policy</h2><p class="policy-update">Last updated: January 2026</p><h3>7-Day Return Window</h3><p>We offer a <strong>7-day return window</strong> from delivery date. Items must be unused, in original condition with all tags, packaging, and certificate of authenticity.</p><h3>Eligible Returns</h3><ul class="policy-list"><li>Manufacturing defects</li><li>Items significantly different from description</li><li>Damaged items received</li><li>Wrong item delivered</li></ul><h3>Non-Eligible Returns</h3><ul class="policy-list"><li>Custom or personalised jewelry</li><li>Items damaged through misuse</li><li>Items returned after 7 days</li><li>Items without original packaging</li></ul><h3>Refund Process</h3><p>Approved refunds processed within <strong>5–7 business days</strong> to your original payment method. COD refunds via bank transfer in 7–10 business days.</p><h3>How to Return</h3><p>Email <a href="mailto:sales@shriharionline.com">sales@shriharionline.com</a> with your order number. We arrange free pickup.</p><div class="policy-note">We inspect all returned items before processing. Used or damaged items may not qualify for full refund.</div>` },
+    terms: { title: 'Terms of Use', body: `<h2>Terms of Use</h2><p class="policy-update">Last updated: January 2026</p><p>By using Devi Enterprise.COM, you agree to these Terms. Please read carefully before purchasing.</p><h3>Use of Website</h3><p>This site is for personal, non-commercial use. You may not reproduce or sell any portion without our express written permission.</p><h3>Account Responsibility</h3><p>You are responsible for maintaining account confidentiality and all activities under your account.</p><h3>Product Descriptions</h3><p>We strive to display products accurately. Minor color variations due to screen calibration are not grounds for return.</p><h3>Pricing</h3><p>All prices in Indian Rupees (₹), inclusive of applicable taxes. Prices may change without notice. Price at order placement is final.</p><h3>Intellectual Property</h3><p>All website content is property of Devi Enterprise.COM and protected by intellectual property laws.</p><h3>Governing Law</h3><p>These terms are governed by Indian law. Disputes subject to jurisdiction of courts in Kolkata, West Bengal.</p>` },
+    disclaimer: { title: 'Disclaimer', body: `<h2>Disclaimer</h2><p class="policy-update">Last updated: January 2026</p><h3>Product Authenticity</h3><p>All jewelry sold is <strong>100% genuine and BIS hallmarked</strong>. Certificates of authenticity accompany every purchase.</p><h3>Accuracy of Information</h3><p>We strive for accuracy but do not warrant that product descriptions or pricing are error-free. We reserve the right to correct any errors.</p><h3>Gold Rates</h3><p>Our retail pricing may not directly correspond to real-time gold market rates. Prices shown at checkout are final.</p><h3>Images</h3><p>Product images are illustrative. Actual products may differ slightly in color due to photography and screen calibration.</p><h3>External Links</h3><p>We are not responsible for content or privacy practices of third-party websites we may link to.</p><div class="policy-note">Contact <a href="mailto:sales@shriharionline.com">sales@shriharionline.com</a> with any product concerns before initiating a return.</div>` },
+    contact: { title: 'Contact Us', body: `<h2>Contact Us</h2><p>Reach out through any channel below — our team responds promptly.</p><div class="contact-grid"><div class="contact-card"><div class="contact-icon">🏪</div><h4>Sealdah Showroom</h4><p>New Building, Near Platform No. 14, Eastern Railway<br>Kolkata – 700014</p><p><strong>Mon–Sat:</strong> 10 AM – 8 PM &nbsp;|&nbsp; <strong>Sun:</strong> 11 AM – 6 PM</p></div><div class="contact-card"><div class="contact-icon">🏪</div><h4>Rashbehari Showroom</h4><p>138, Rashbehari Avenue, 5th Floor<br>Kolkata – 700029</p><p><strong>Mon–Sat:</strong> 10 AM – 8 PM &nbsp;|&nbsp; <strong>Sun:</strong> 11 AM – 6 PM</p></div><div class="contact-card"><div class="contact-icon">✉️</div><h4>Email Us</h4><p><a href="mailto:sales@shriharionline.com">sales@shriharionline.com</a></p><p>We respond within 24 business hours.</p></div><div class="contact-card"><div class="contact-icon">📞</div><h4>Call Us</h4><p>Customer Care: <a href="tel:9007408408">9007408408</a></p><p>Wholesale: <a href="tel:8335038386">8335038386</a></p><p><strong>Mon–Sat:</strong> 10 AM – 7 PM</p></div></div>` },
+    loyalty: { title: 'Loyalty Programme', body: `<h2>Shreehari Loyalty Programme</h2><p class="policy-update">Earn rewards on every purchase</p><p>The Shreehari Loyalty Programme rewards you for choosing Devi Enterprise.COM. Every rupee spent earns points redeemable on future purchases.</p><h3>How It Works</h3><ul class="policy-list"><li><strong>Earn:</strong> ₹100 spent = 5 loyalty points</li><li><strong>Redeem:</strong> 100 points = ₹50 discount on next order</li><li><strong>Bonus:</strong> Double points in your birthday month</li><li><strong>VIP Tier:</strong> Spend ₹50,000+ annually for exclusive benefits</li></ul><h3>VIP Benefits</h3><ul class="policy-list"><li>Priority customer support</li><li>Early access to new collections</li><li>Free express shipping on all orders</li><li>Annual complimentary jewelry cleaning & polishing</li><li>Exclusive VIP-only discounts</li></ul><h3>Terms</h3><p>Points credited within 24 hours of delivery confirmation. Points expire after 12 months of inactivity. Cannot be transferred or redeemed for cash.</p><div class="policy-note">Register for a free account to start earning loyalty points on your very first order!</div>` },
+    payment: { title: 'Payment Options', body: `<h2>Payment Options</h2><p>We offer a wide range of secure payment methods for your convenience.</p><div class="payment-options-grid"><div class="payment-option-card"><div class="payment-icon">💳</div><h4>Credit & Debit Cards</h4><p>Visa, Mastercard, RuPay, American Express. 3D Secure authentication.</p></div><div class="payment-option-card"><div class="payment-icon">📱</div><h4>UPI</h4><p>Google Pay, PhonePe, Paytm, BHIM, and all major UPI apps.</p></div><div class="payment-option-card"><div class="payment-icon">🏦</div><h4>Net Banking</h4><p>SBI, HDFC, ICICI, Axis, Kotak, and all major banks.</p></div><div class="payment-option-card"><div class="payment-icon">🏷️</div><h4>EMI Options</h4><p>No-cost EMI on orders above ₹5,000 via select credit cards.</p></div><div class="payment-option-card"><div class="payment-icon">💰</div><h4>Cash on Delivery</h4><p>Available up to ₹25,000 at select pin codes.</p></div><div class="payment-option-card"><div class="payment-icon">🎁</div><h4>Loyalty Points</h4><p>Redeem Shreehari points for discounts at checkout.</p></div></div><h3>Payment Security</h3><p>All payments processed through <strong>Razorpay</strong> (PCI DSS-compliant). Your details are never stored on our servers.</p><div class="policy-note">Payment trouble? Email <a href="mailto:sales@shriharionline.com">sales@shriharionline.com</a>.</div>` }
+  };
+
+  function showPolicy(key) {
+    const data = POLICIES[key];
+    if (!data) return;
+    const el = document.getElementById('policyContent');
+    if (el) el.innerHTML = data.body;
+    document.querySelectorAll('.policy-nav-btn').forEach(btn => {
+      const oc = btn.getAttribute('onclick') || '';
+      btn.classList.toggle('active', oc.includes("'" + key + "'"));
+    });
+    App.navigate('#policy');
+    window.scrollTo(0, 0);
+  }
+
+  function handleNewsletterSignup(btn) {
+    const input = btn.previousElementSibling;
+    if (!input.value || !input.value.includes('@')) {
+      input.style.borderColor = 'var(--danger)';
+      setTimeout(() => input.style.borderColor = '', 1500);
+      return;
+    }
+    btn.textContent = '✓ Done!';
+    btn.disabled = true;
+    input.value = '';
+    setTimeout(() => { btn.textContent = 'Subscribe'; btn.disabled = false; }, 3000);
+  }
+
+  // Patch App routing for #policy
+  document.addEventListener('DOMContentLoaded', function() {
+    if (window.App && App.routes) {
+      App.routes['#policy'] = function() {
+        document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+        const ps = document.getElementById('section-policy');
+        if (ps) ps.classList.add('active');
+        if (!document.getElementById('policyContent').innerHTML.trim()) showPolicy('shipping');
+      };
+    }
+    // Show first policy by default if navigated
+    window.addEventListener('hashchange', function() {
+      if (location.hash === '#policy') {
+        setTimeout(() => {
+          if (!document.getElementById('policyContent').innerHTML.trim()) showPolicy('shipping');
+        }, 50);
+      }
+    });
+  });
+</script>
+</body>
+</html>
